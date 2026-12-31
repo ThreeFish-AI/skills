@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 由 skills/ 与 registry.txt 生成 Claude Code 插件市场清单 .claude-plugin/marketplace.json（派生产物，勿手改）。
-# 每个 Skill 一个 plugin：本仓 Skill 用相对路径 source；外部 Skill 用 github source，并以 "skills": ["./"] 把仓库根声明为 Skill 目录。
+# 由 skills/、registry.txt 与 maxwell 检出里的 skills/arsenal/ 生成 Claude Code 插件市场清单 .claude-plugin/marketplace.json（派生产物，勿手改）。
+# 每个 Skill 一个 plugin：本仓 Skill 用相对路径 source；独立仓用 github source，maxwell 里的用 git-subdir source（只取那一个目录），两类都以 "skills": ["./"] 把取下来的根目录声明为 Skill 目录。
 # 用法：scripts/gen-marketplace.sh [--check]
 #   --check  只比对，生成结果与仓内文件不一致时退出码为 1
 set -euo pipefail
@@ -40,8 +40,20 @@ while IFS= read -r name; do
   entries+=("$(jq -cn --arg n "$name" --arg d "$d" '{name:$n, description:$d, source:("./skills/" + $n)}')")
 done < <(local_skills)
 
-reg_out="$(registry_entries)" || { echo "FAIL  registry.txt 格式不合规" >&2; exit 1; }
 CO_ROOT="$(checkout_root)"
+# maxwell 一个仓库装着好几个 Skill，不进 registry.txt。名单从它默认分支的目录里现数：那边加一个，这里重新生成就有
+MX="$CO_ROOT/maxwell"; MX_DIR="skills/arsenal"; mx_branch="$(default_branch maxwell "$MX")"; mx_count=0
+while IFS= read -r name; do
+  git -C "$MX" cat-file -e "$mx_branch:$MX_DIR/$name/SKILL.md" 2>/dev/null || continue
+  d="$(git -C "$MX" show "$mx_branch:$MX_DIR/$name/SKILL.md" | skill_description /dev/stdin)"
+  [ -n "$d" ] || { echo "FAIL  ${name}：maxwell 的 ${MX_DIR}/${name}/SKILL.md 没有 description" >&2; exit 1; }
+  entries+=("$(jq -cn --arg n "$name" --arg d "$d" --arg p "$MX_DIR/$name" \
+    '{name:$n, description:$d, source:{source:"git-subdir", url:"https://github.com/ThreeFish-AI/maxwell.git", path:$p}, skills:["./"]}')")
+  mx_count=$((mx_count + 1))
+done < <(git -C "$MX" ls-tree --name-only "$mx_branch:$MX_DIR" 2>/dev/null || true)
+[ "$mx_count" -gt 0 ] || { echo "FAIL  maxwell：读不到本机检出的 ${MX_DIR}/*/SKILL.md（${MX}，分支 ${mx_branch:-未知}），先 clone 或 pull 再生成" >&2; exit 1; }
+
+reg_out="$(registry_entries)" || { echo "FAIL  registry.txt 格式不合规" >&2; exit 1; }
 while read -r name repo; do
   [ -n "${name:-}" ] || continue
   d=""
@@ -57,6 +69,9 @@ while read -r name repo; do
     '{name:$n, description:$d, source:{source:"github", repo:$r}, skills:["./"]}')")
 done <<< "$reg_out"
 
+dup="$(printf '%s\n' "${entries[@]+"${entries[@]}"}" | jq -r .name | sort | uniq -d | tr '\n' ' ')"
+[ -z "$dup" ] || { echo "FAIL  ${dup}登记了不止一处：skills/、registry.txt、maxwell 只能占一处" >&2; exit 1; }
+
 json="$(printf '%s\n' "${entries[@]+"${entries[@]}"}" | jq -s '{
   name: "threefish-skills",
   description: "ThreeFish-AI 自研 Agent Skills：每个 Skill 一个 plugin，本仓 Skill 与独立 Skill 仓统一从这里安装",
@@ -66,10 +81,10 @@ json="$(printf '%s\n' "${entries[@]+"${entries[@]}"}" | jq -s '{
 
 if [ "${1:-}" = "--check" ]; then
   if [ -f "$OUT" ] && [ "$json" = "$(cat "$OUT")" ]; then
-    echo "ok  marketplace.json 与 skills/、registry.txt 一致"
+    echo "ok  marketplace.json 与 skills/、registry.txt、maxwell 的 ${MX_DIR}/ 一致"
     exit 0
   fi
-  echo "FAIL  marketplace.json 与 skills/、registry.txt 不一致，运行 scripts/gen-marketplace.sh 重新生成" >&2
+  echo "FAIL  marketplace.json 与 skills/、registry.txt、maxwell 的 ${MX_DIR}/ 不一致，运行 scripts/gen-marketplace.sh 重新生成" >&2
   exit 1
 fi
 mkdir -p "$(dirname "$OUT")"

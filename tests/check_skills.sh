@@ -57,6 +57,10 @@ if command -v jq >/dev/null 2>&1; then
   else
     printf '%s\n' "$out" >&2; fail=1
   fi
+  # 清单里的每个 Skill 都要登记进 README：maxwell 里的几个不在 registry.txt，上面那圈查不到
+  while IFS= read -r name; do
+    grep -q "\`$name\`" "$ROOT/README.md" || err "$name: 在 marketplace.json 里，README 索引表未登记"
+  done < <(jq -r '.plugins[].name' "$ROOT/.claude-plugin/marketplace.json")
 else
   echo "skip  未找到 jq，跳过 marketplace.json 比对"
 fi
