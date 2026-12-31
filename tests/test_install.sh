@@ -211,5 +211,16 @@ check "--relink: 悬空链接改写到当前源" bash -c '[ "$(cd "$1/.claude/sk
 check "--relink: 他处链接报 CONFLICT 且未动" bash -c 'echo "$1" | grep -q "^CONFLICT.*-> $2/elsewhere3"' _ "$out" "$CO"
 check "--relink: 报告 relinked" bash -c 'echo "$1" | grep -q "^relinked"' _ "$out"
 check "--relink: 退出码 1（存在 CONFLICT）" test "$rc" -eq 1
+
+# 18. 没登记的名字（maxwell 里的几个 Skill）：链接指到别处的真目录、或已经断了，哪怕检出父目录里还留着同名的旧克隆，安装、--relink 与 --check 都不碰、不报
+make_ext ext-live; make_ext ext-gone; mkdir -p "$TMP/home/ext-live"
+H="$(new_home unregistered)"; mkdir -p "$H/.claude/skills"
+ln -s "$TMP/home/ext-live" "$H/.claude/skills/ext-live"; ln -s "$TMP/home/ext-gone" "$H/.claude/skills/ext-gone"
+for mode in "" --relink --check; do
+  rc=0; out="$(run "$H" ${mode:+"$mode"} 2>&1)" || rc=$?
+  check "没登记的名字 ${mode:-安装}: 退出码 0" test "$rc" -eq 0
+  check "没登记的名字 ${mode:-安装}: 两条链接没动" test "$(readlink "$H/.claude/skills/ext-live")|$(readlink "$H/.claude/skills/ext-gone")" = "$TMP/home/ext-live|$TMP/home/ext-gone"
+  check "没登记的名字 ${mode:-安装}: 输出里不提" bash -c '! printf "%s\n" "$1" | grep -q "ext-live\|ext-gone"' _ "$out"
+done
 [ "$fail" -eq 0 ] && echo "ok  install.sh 全部用例通过"
 exit "$fail"

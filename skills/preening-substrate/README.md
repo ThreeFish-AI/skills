@@ -103,4 +103,4 @@ LICENSE                                    # MIT
 
 ## 出处与致谢
 
-本技能自本机用户级 slash command `~/.claude/commands/preening-substrate.md`（2026-05-16 创建）迁出为独立技能，并在 v1.0.2 参照 [Agent Skills 开放标准](https://agentskills.io/specification)与同系标杆技能 [guided-learn](https://github.com/ThreeFish-AI/guided-learn) 升级为三层渐进披露与双代理对抗核验架构。
+本技能自本机用户级 slash command `~/.claude/commands/preening-substrate.md`（2026-05-16 创建）迁出为独立技能，并在 v1.0.2 参照 [Agent Skills 开放标准](https://agentskills.io/specification)与同系标杆技能 [guided-learn](https://github.com/ThreeFish-AI/maxwell/tree/main/skills/arsenal/guided-learn) 升级为三层渐进披露与双代理对抗核验架构。

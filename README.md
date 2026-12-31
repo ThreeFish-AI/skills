@@ -1,6 +1,6 @@
 # skills
 
-ThreeFish-AI 自研 Agent Skills 的统一入口，遵循 [Agent Skills 规范](https://agentskills.io/specification)，同一份 `SKILL.md` 可在 Claude Code、Codex、Antigravity、Gemini CLI 等宿主中使用。本仓负责两件事：维护体量小的通用 Skill（`skills/` 下，本仓即其唯一事实源），以及登记在独立仓库维护的 Skill（`registry.txt`，各仓自身是唯一事实源）。两类 Skill 用同一个安装脚本装进本机各 Agent，Agent 目录里只放指向检出目录的软链接，不放副本。
+ThreeFish-AI 自研 Agent Skills 的统一入口，遵循 [Agent Skills 规范](https://agentskills.io/specification)，同一份 `SKILL.md` 可在 Claude Code、Codex、Antigravity、Gemini CLI 等宿主中使用。本仓负责两件事：维护体量小的通用 Skill（`skills/` 下，本仓即其唯一事实源），以及登记在独立仓库维护的 Skill（`registry.txt`，各仓自身是唯一事实源）。两类 Skill 用同一个安装脚本装进本机各 Agent，Agent 目录里只放指向检出目录的软链接，不放副本。另有几个住在 [ThreeFish-AI/maxwell](https://github.com/ThreeFish-AI/maxwell) 的 `skills/arsenal/` 下（表里标 maxwell 的）：本仓只把它们列进索引和插件市场，安装脚本不管，怎么装看各自的 README。
 
 ## Skills
 
@@ -8,15 +8,15 @@ ThreeFish-AI 自研 Agent Skills 的统一入口，遵循 [Agent Skills 规范](
 | --- | --- | --- | --- |
 | [`commit`](./skills/commit/SKILL.md) | 本仓 | 向 Git 提交变更：先 `git pull`，按内容类别分批以「type(Topic): 中文摘要;」格式提交，再 `git push`（可只提交不推送）；含 merge commit 信息格式 | `git` |
 | [`pr-feature`](./skills/pr-feature/SKILL.md) | 本仓 | 基于 `origin/feature/1.x.x`（可指定其他基线）为当前分支创建新 PR 并处理冲突，标题与正文用中文 | `git`、`gh`；挂载步骤另需 `orca` |
-| [`guided-learn`](https://github.com/ThreeFish-AI/guided-learn) | 独立仓 | 通读论文、文档、代码库等一手材料，写成外行也能读懂的《精读与通俗拆解》，含最小原型与破坏性实验 | 联网；Python 3（优先 `uv`） |
-| [`vibe-video`](https://github.com/ThreeFish-AI/vibe-video) | 独立仓 | 把论文、文档、代码库或精读产物做成动效图解科普视频的十阶段流水线 | macOS、`uv`、`pnpm`、Node.js；运行时依赖 `vibe-tts` |
-| [`vibe-tts`](https://github.com/ThreeFish-AI/vibe-tts) | 独立仓 | 把一段文字配成 `.mp3`：edge 预置音色或本地 IndexTTS 声音克隆 | `uv`、联网；克隆引擎另需 macOS 与本地服务 |
-| [`vibe-stock`](https://github.com/ThreeFish-AI/vibe-stock) | 独立仓 | A 股、港股诊股与决策报告流水线，含后验自校准与盯盘 | `uv`；联网模式需 PyPI 可达 |
+| [`guided-learn`](https://github.com/ThreeFish-AI/maxwell/tree/main/skills/arsenal/guided-learn) | maxwell | 通读论文、文档、代码库等一手材料，写成外行也能读懂的《精读与通俗拆解》，含最小原型与破坏性实验 | 联网；Python 3（优先 `uv`） |
+| [`vibe-video`](https://github.com/ThreeFish-AI/maxwell/tree/main/skills/arsenal/vibe-video) | maxwell | 把论文、文档、代码库或精读产物做成动效图解科普视频的十阶段流水线 | macOS、`uv`、`pnpm`、Node.js；运行时依赖 `vibe-tts` |
+| [`vibe-tts`](https://github.com/ThreeFish-AI/maxwell/tree/main/skills/arsenal/vibe-tts) | maxwell | 把一段文字配成 `.mp3`：edge 预置音色或本地 IndexTTS 声音克隆 | `uv`、联网；克隆引擎另需 macOS 与本地服务 |
+| [`vibe-stock`](https://github.com/ThreeFish-AI/maxwell/tree/main/skills/arsenal/vibe-stock) | maxwell | A 股、港股诊股与决策报告流水线，含后验自校准与盯盘 | `uv`；联网模式需 PyPI 可达 |
 | [`preening-substrate`](./skills/preening-substrate/SKILL.md) | 本仓 | 对代码模块做结构性重构与熵减：正交分解、死代码清减、命名规范化与对抗核验 | `git`、目标项目测试工具链 |
 | [`review-once`](https://github.com/ThreeFish-AI/review-once) | 独立仓 | 有界、循证的 review-fix 收敛循环，仅在显式点名时触发 | `git` |
 | [`rsi`](https://github.com/ThreeFish-AI/rsi) | 独立仓 | 统一 RSI 经验沉淀回路：把上述 Skill 与规约自身的缺陷经门禁核验后以 PR 回流对应仓库 | `git`、`gh` |
 
-独立仓 Skill 的默认分支、RSI 回流路由等以 [ThreeFish-AI/rsi](https://github.com/ThreeFish-AI/rsi) 的注册表为准（`preening-substrate` 已迁入本仓 `skills/` 下，历史经 git-filter-repo 完整保留，旧仓 ThreeFish-AI/preening-substrate 归档只读），本仓不重复登记；`scripts/install.sh --check` 会核对 `registry.txt` 与 rsi 注册表的 Skill 集合是否一致。
+独立仓和 maxwell 里的 Skill，默认分支、RSI 回流路由等以 [ThreeFish-AI/rsi](https://github.com/ThreeFish-AI/rsi) 的注册表为准（`preening-substrate` 已迁入本仓 `skills/` 下，历史经 git-filter-repo 完整保留，旧仓 ThreeFish-AI/preening-substrate 归档只读），本仓不重复登记；`scripts/install.sh --check` 会核对 `registry.txt` 与 rsi 注册表的 Skill 集合是否一致。
 
 ## 安装
 
@@ -54,18 +54,18 @@ Codex 同时读取 `~/.codex/skills` 与 `~/.agents/skills`，本脚本只装后
 /plugin install guided-learn@threefish-skills
 ```
 
-插件形态安装的 Skill 以 `/<plugin>:<skill>` 调用（如 `/guided-learn:guided-learn`），已用软链接装过同名 Skill 的不必再装。市场清单 `.claude-plugin/marketplace.json` 由 `scripts/gen-marketplace.sh` 从 `skills/` 与 `registry.txt` 生成，勿手改。
+插件形态安装的 Skill 以 `/<plugin>:<skill>` 调用（如 `/guided-learn:guided-learn`），已用软链接装过同名 Skill 的不必再装。市场清单 `.claude-plugin/marketplace.json` 由 `scripts/gen-marketplace.sh` 从 `skills/`、`registry.txt` 与 maxwell 的 `skills/arsenal/` 生成，勿手改。生成前，登记的独立仓和 maxwell 都要检出在本仓的父目录下；maxwell 整个有 500 MB 以上，只为生成清单的话，`git clone` 时加 `--filter=blob:none --sparse` 就够。
 
 ### 其他宿主
 
-单个 Skill 也可用 [skills CLI](https://github.com/vercel-labs/skills) 直接安装，例如 `pnpm dlx skills add ThreeFish-AI/guided-learn`，本仓 Skill 用 `pnpm dlx skills add ThreeFish-AI/skills --skill commit`。
+单个 Skill 也可用 [skills CLI](https://github.com/vercel-labs/skills) 直接安装，例如 `pnpm dlx skills add ThreeFish-AI/review-once`，本仓 Skill 用 `pnpm dlx skills add ThreeFish-AI/skills --skill commit`；maxwell 里的看各自 README 的安装说明。
 
 ## 新增或修改 Skill
 
 1. 体量小、无独立运行时与测试的通用 Skill 放本仓：在 `skills/<name>/SKILL.md` 维护，目录名与 frontmatter 的 `name` 一致，`description` 写清触发场景与不适用场景，只用规范内的 frontmatter 字段。
 2. 有独立运行时、测试或发布节奏的 Skill 放独立仓：仓库名等于 Skill 名、`SKILL.md` 在仓库根，在 `registry.txt` 登记一行；需要 RSI 回流的，另向 [ThreeFish-AI/rsi](https://github.com/ThreeFish-AI/rsi) 提 PR 新增适配档案。
 3. 在上方索引表登记，运行 `scripts/gen-marketplace.sh` 更新市场清单，运行 `scripts/install.sh` 建链接。
-4. 运行 `tests/check_skills.sh` 与 `tests/test_install.sh`。
+4. 运行 `tests/check_skills.sh`、`tests/test_install.sh` 与 `tests/test_gen_marketplace.sh`。
 5. 基于工作分支提交，经 PR 合入默认分支，不直接推送主分支。
 
 ## 目录
@@ -79,4 +79,5 @@ scripts/gen-marketplace.sh      生成与比对插件市场清单
 scripts/registry.sh             上述脚本共用的清单读取函数
 tests/check_skills.sh           静态检查（含官方 skills-ref 校验与市场清单比对）
 tests/test_install.sh           安装脚本行为测试
+tests/test_gen_marketplace.sh   清单生成脚本行为测试
 ```
